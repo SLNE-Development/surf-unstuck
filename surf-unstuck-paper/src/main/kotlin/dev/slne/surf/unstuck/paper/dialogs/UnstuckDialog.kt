@@ -12,7 +12,7 @@ import dev.slne.surf.api.paper.dialog.clearDialogs
 import dev.slne.surf.api.paper.dialog.dialog
 import dev.slne.surf.api.paper.dialog.type
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
-import dev.slne.surf.core.api.paper.util.toSurfPlayer
+import dev.slne.surf.core.api.paper.util.surfPlayer
 import dev.slne.surf.unstuck.core.client.service.UnstuckService
 import dev.slne.surf.unstuck.core.common.usage.UnstuckUsage
 import dev.slne.surf.unstuck.core.common.util.WorldLocation
@@ -94,8 +94,7 @@ private fun confirmAction() = actionButton {
     action {
         playerCallback { player ->
             plugin.launch {
-                val cloudPlayer = player.toSurfPlayer()
-                val server = cloudPlayer.currentServer?.name ?: "unknown"
+                val server = player.surfPlayer.currentServer?.name ?: "unknown"
 
                 val location = player.location
                 val spawnLocation = player.world.spawnLocation
