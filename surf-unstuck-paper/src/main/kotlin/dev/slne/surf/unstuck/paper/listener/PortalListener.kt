@@ -3,9 +3,9 @@ package dev.slne.surf.unstuck.paper.listener
 import com.github.shynixn.mccoroutine.folia.launch
 import com.github.shynixn.mccoroutine.folia.regionDispatcher
 import com.github.shynixn.mccoroutine.folia.ticks
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
 import dev.slne.surf.api.core.util.mutableObjectListOf
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.unstuck.paper.plugin
 import dev.slne.surf.unstuck.paper.utils.setOfflineLocation
 import kotlinx.coroutines.Job
@@ -59,10 +59,7 @@ object PortalListener : Listener {
                     withContext(plugin.regionDispatcher(oldLocation)) {
                         player.teleportAsync(oldLocation)
 
-                        player.sendText {
-                            appendInfoPrefix()
-                            info("Du hast das Portal nicht rechtzeitig verlassen und wurdest zu deiner letzten Position zurückgebracht.")
-                        }
+                        SurfCoreApi.sendTranslated(player, "unstuck.portal.returned")
 
                         locations.remove(uuid)
                         cancelJob(player)

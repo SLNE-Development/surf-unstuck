@@ -1,0 +1,26 @@
+# Texts of surf-unstuck (surf-core docs/translations.md). Keys: unstuck.<area>.<name>.
+
+# /unstuck
+unstuck.command.cooldown: '<error-prefix/><error>You cannot use this command that often.</error>'
+
+# Confirmation dialog
+unstuck.dialog.title: '<primary>Unstuck</primary>'
+unstuck.dialog.body: "<info>Are you stuck on a plot?</info>\n\n<info>Please note the following:</info>\n<error>Only use this command if you are actually stuck.</error> <error>Misusing it counts as exploiting and will be punished accordingly.</error>\n\n<info>Do you really want to be teleported to spawn?</info>"
+unstuck.dialog.confirm-button: 'Confirm'
+unstuck.dialog.confirm-hover: '<info>Click to confirm</info>'
+unstuck.dialog.cancel-button: 'Cancel'
+unstuck.dialog.cancel-hover: '<info>Click to cancel</info>'
+
+# Result dialog
+unstuck.notice.success: "<success>You have been teleported to spawn.</success>\n\n<info>Your use of the command has been logged.</info>"
+unstuck.notice.failed-can-build: "<error>The teleport to spawn failed because you are not stuck.</error>\n\n<info>Your use of the command has been logged.</info>"
+unstuck.notice.close-button: 'Close'
+unstuck.notice.close-hover: '<info>Click to close this window</info>'
+
+# Alert to team members (permission surf.unstuck.alert)
+unstuck.alert.success: '<warning-prefix/><info>The player </info><var>{player}</var><info> used the unstuck command and was teleported to spawn. Coordinates: </info><var>{coordinates}</var>'
+unstuck.alert.failed-can-build: '<warning-prefix/><info>The player </info><var>{player}</var><info> tried to use the unstuck command without being stuck. Coordinates: </info><var>{coordinates}</var>'
+unstuck.alert.hover: "<spacer>- </spacer><info>Location: </info><var>{coordinates} in world {world}</var>\n\n<spacer>Click to teleport there.</spacer>"
+
+# Nether portal
+unstuck.portal.returned: '<info-prefix/><info>You did not leave the portal in time and were taken back to your last position.</info>'

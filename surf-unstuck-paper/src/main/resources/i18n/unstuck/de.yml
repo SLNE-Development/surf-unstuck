@@ -1,0 +1,26 @@
+# Texts of surf-unstuck (surf-core docs/translations.md). Keys: unstuck.<area>.<name>.
+
+# /unstuck
+unstuck.command.cooldown: '<error-prefix/><error>Du darfst den Befehl nicht so häufig benutzen.</error>'
+
+# Confirmation dialog
+unstuck.dialog.title: '<primary>Unstuck</primary>'
+unstuck.dialog.body: "<info>Du steckst auf einem Grundstück fest?</info>\n\n<info>Bitte beachte folgende Informationen:</info>\n<error>Der Befehl darf nur verwendet werden, wenn du auch tatsächlich feststeckst.</error> <error>Der Missbrauch des Befehls wird als Exploiting gewertet und dementsprechend geahndet.</error>\n\n<info>Möchtest du dich wirklich zum Spawn teleportieren lassen?</info>"
+unstuck.dialog.confirm-button: 'Bestätigen'
+unstuck.dialog.confirm-hover: '<info>Klicke, um den Vorgang zu bestätigen</info>'
+unstuck.dialog.cancel-button: 'Abbrechen'
+unstuck.dialog.cancel-hover: '<info>Klicke, um den Vorgang abzubrechen</info>'
+
+# Result dialog
+unstuck.notice.success: "<success>Du wurdest erfolgreich zum Spawn teleportiert.</success>\n\n<info>Die Verwendung des Befehls wurde protokolliert.</info>"
+unstuck.notice.failed-can-build: "<error>Die Teleportation zum Spawn ist fehlgeschlagen, da du nicht Stuck bist.</error>\n\n<info>Die Verwendung des Befehls wurde protokolliert.</info>"
+unstuck.notice.close-button: 'Schließen'
+unstuck.notice.close-hover: '<info>Klicke, um das Fenster zu schließen</info>'
+
+# Alert to team members (permission surf.unstuck.alert)
+unstuck.alert.success: '<warning-prefix/><info>Der Spieler </info><var>{player}</var><info> hat den Unstuck-Befehl verwendet und wurde zum Spawn teleportiert. Koordinaten: </info><var>{coordinates}</var>'
+unstuck.alert.failed-can-build: '<warning-prefix/><info>Der Spieler </info><var>{player}</var><info> hat versucht, den Unstuck-Befehl zu verwenden, obwohl er nicht feststeckt. Koordinaten: </info><var>{coordinates}</var>'
+unstuck.alert.hover: "<spacer>- </spacer><info>Ort: </info><var>{coordinates} in Welt {world}</var>\n\n<spacer>Klicke, um dich zu teleportieren.</spacer>"
+
+# Nether portal
+unstuck.portal.returned: '<info-prefix/><info>Du hast das Portal nicht rechtzeitig verlassen und wurdest zu deiner letzten Position zurückgebracht.</info>'

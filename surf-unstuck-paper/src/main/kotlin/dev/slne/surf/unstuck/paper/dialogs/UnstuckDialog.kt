@@ -5,13 +5,14 @@ package dev.slne.surf.unstuck.paper.dialogs
 
 import com.github.shynixn.mccoroutine.folia.launch
 import com.github.shynixn.mccoroutine.folia.regionDispatcher
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.paper.dialog.base
 import dev.slne.surf.api.paper.dialog.builder.actionButton
 import dev.slne.surf.api.paper.dialog.clearDialogs
 import dev.slne.surf.api.paper.dialog.dialog
 import dev.slne.surf.api.paper.dialog.type
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.core.api.paper.util.surfPlayer
 import dev.slne.surf.unstuck.core.client.service.UnstuckService
 import dev.slne.surf.unstuck.core.common.usage.UnstuckUsage
@@ -22,6 +23,7 @@ import dev.slne.surf.unstuck.paper.plugin
 import dev.slne.surf.unstuck.paper.utils.canBuildAtOwnLocation
 import io.papermc.paper.registry.data.dialog.DialogBase
 import kotlinx.coroutines.withContext
+import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.event.ClickEvent
 import org.bukkit.Bukkit
@@ -29,54 +31,42 @@ import org.bukkit.Location
 import org.bukkit.entity.Player
 import java.time.ZonedDateTime
 
-fun createUnstuckDialog() = dialog {
+private fun translate(language: String, key: String, vararg placeholders: Pair<String, Any?>) =
+    SurfTranslationsApi.translate(language, key, *placeholders)
+
+fun createUnstuckDialog(language: String) = dialog {
     base {
-        title { primary("Unstuck") }
+        title(translate(language, "unstuck.dialog.title"))
         afterAction(DialogBase.DialogAfterAction.WAIT_FOR_RESPONSE)
 
         body {
-            plainMessage(400) {
-                info("Du steckst auf einem Grundstück fest?")
-                appendNewline(2)
-
-                info("Bitte beachte folgende Informationen:")
-                appendNewline()
-
-                error("Der Befehl darf nur verwendet werden, wenn du auch tatsächlich feststeckst.")
-                appendSpace()
-                error("Der Missbrauch des Befehls wird als Exploiting gewertet und dementsprechend geahndet.")
-                appendNewline(2)
-
-                info("Möchtest du dich wirklich zum Spawn teleportieren lassen?")
-            }
+            plainMessage(translate(language, "unstuck.dialog.body"), 400)
         }
     }
 
     type {
-        confirmation(confirmAction(), cancelAction())
+        confirmation(confirmAction(language), cancelAction(language))
     }
 }
 
-private fun createNotice(usage: UnstuckUsage) = dialog {
-    val result = usage.result?.toResult()
+private fun createNotice(language: String, usage: UnstuckUsage) = dialog {
+    val resultKey = usage.result?.let(::noticeKey)
 
     base {
-        title { primary("Unstuck") }
+        title(translate(language, "unstuck.dialog.title"))
         afterAction(DialogBase.DialogAfterAction.NONE)
 
         body {
-            plainMessage(400) {
-                if (result != null) {
-                    append(result)
-                }
+            if (resultKey != null) {
+                plainMessage(translate(language, resultKey), 400)
             }
         }
     }
 
     type {
         notice {
-            label { text("Schließen") }
-            tooltip { info("Klicke, um das Fenster zu schließen") }
+            label(translate(language, "unstuck.notice.close-button"))
+            tooltip(translate(language, "unstuck.notice.close-hover"))
 
             action {
                 playerCallback {
@@ -87,9 +77,19 @@ private fun createNotice(usage: UnstuckUsage) = dialog {
     }
 }
 
-private fun confirmAction() = actionButton {
-    label { text("Bestätigen") }
-    tooltip { info("Klicke, um den Vorgang zu bestätigen") }
+private fun noticeKey(result: UnstuckUsage.DbResult) = when (result) {
+    UnstuckUsage.DbResult.SUCCESS -> "unstuck.notice.success"
+    UnstuckUsage.DbResult.FAILED_CAN_BUILD -> "unstuck.notice.failed-can-build"
+}
+
+private fun alertKey(result: UnstuckUsage.DbResult) = when (result) {
+    UnstuckUsage.DbResult.SUCCESS -> "unstuck.alert.success"
+    UnstuckUsage.DbResult.FAILED_CAN_BUILD -> "unstuck.alert.failed-can-build"
+}
+
+private fun confirmAction(language: String) = actionButton {
+    label(translate(language, "unstuck.dialog.confirm-button"))
+    tooltip(translate(language, "unstuck.dialog.confirm-hover"))
 
     action {
         playerCallback { player ->
@@ -137,50 +137,50 @@ private fun logWithResult(player: Player, usage: UnstuckUsage, result: UnstuckUs
     val x = usage.location.x.round1()
     val y = usage.location.y.round1()
     val z = usage.location.z.round1()
+    val coordinates = "$x, $y, $z"
     val worldName = Bukkit.getWorld(usage.location.worldUuid)?.name
 
-    Bukkit.broadcast(buildText {
-        if (result == UnstuckUsage.DbResult.SUCCESS) {
-            appendWarningPrefix()
-            info("Der Spieler ")
-            variableValue(player.name)
-            info(" hat den Unstuck-Befehl verwendet und wurde zum Spawn teleportiert. ")
-            info("Koordinaten: ")
-            variableValue("$x, $y, $z")
-        } else {
-            appendWarningPrefix()
-            info("Der Spieler ")
-            variableValue(player.name)
-            info(" hat versucht, den Unstuck-Befehl zu verwenden, obwohl er nicht feststeckt. ")
-            info("Koordinaten: ")
-            variableValue("$x, $y, $z")
-        }
-        hoverEvent(buildText {
-            spacer("- ")
-            info("Ort: ")
-            variableValue("$x, $y, $z in Welt $worldName")
-            appendNewline(2)
-            spacer("Klicke, um dich zu teleportieren.")
-        })
-        clickEvent(ClickEvent.callback({
-            val staff = it as? Player ?: return@callback
-            staff.teleportAsync(
-                Location(
-                    Bukkit.getWorld(usage.location.worldUuid) ?: return@callback,
-                    usage.location.x,
-                    usage.location.y,
-                    usage.location.z
-                )
+    val teleportClick = ClickEvent.callback({
+        val staff = it as? Player ?: return@callback
+        staff.teleportAsync(
+            Location(
+                Bukkit.getWorld(usage.location.worldUuid) ?: return@callback,
+                usage.location.x,
+                usage.location.y,
+                usage.location.z
             )
-        }, ClickCallback.Options.builder().uses(ClickCallback.UNLIMITED_USES).build()))
-    }, PermissionRegistry.ALERT)
+        )
+    }, ClickCallback.Options.builder().uses(ClickCallback.UNLIMITED_USES).build())
 
-    player.showDialog(createNotice(usage))
+    // Same receivers as Bukkit.broadcast(…, ALERT) before: team members with the permission and the console.
+    val receivers: List<Audience> =
+        Bukkit.getOnlinePlayers().filter { it.hasPermission(PermissionRegistry.ALERT) } + Bukkit.getConsoleSender()
+
+    for (receiver in receivers) {
+        val language = SurfCoreApi.language(receiver)
+        val alert = translate(
+            language,
+            alertKey(result),
+            "player" to player.name,
+            "coordinates" to coordinates,
+        ).hoverEvent(
+            translate(
+                language,
+                "unstuck.alert.hover",
+                "coordinates" to coordinates,
+                "world" to worldName.toString(),
+            )
+        ).clickEvent(teleportClick)
+
+        receiver.sendMessage(alert)
+    }
+
+    player.showDialog(createNotice(SurfCoreApi.language(player), usage))
 }
 
-private fun cancelAction() = actionButton {
-    label { text("Abbrechen") }
-    tooltip { info("Klicke, um den Vorgang abzubrechen") }
+private fun cancelAction(language: String) = actionButton {
+    label(translate(language, "unstuck.dialog.cancel-button"))
+    tooltip(translate(language, "unstuck.dialog.cancel-hover"))
 
     action {
         playerCallback { player ->

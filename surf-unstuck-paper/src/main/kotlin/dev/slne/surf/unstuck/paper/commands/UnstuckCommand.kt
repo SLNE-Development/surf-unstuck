@@ -4,7 +4,7 @@ import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.playerExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.unstuck.paper.dialogs.createUnstuckDialog
 import dev.slne.surf.unstuck.paper.permission.PermissionRegistry
 import java.time.ZonedDateTime
@@ -24,14 +24,11 @@ fun unstuckCommand() = commandTree("unstuck") {
         val cacheEntry = usedUnstuckCache.getIfPresent(player.uniqueId)
 
         if (cacheEntry != null) {
-            player.sendText {
-                appendErrorPrefix()
-                error("Du darfst den Befehl nicht so häufig benutzen.")
-            }
+            SurfCoreApi.sendTranslated(player, "unstuck.command.cooldown")
 
             return@playerExecutor
         }
 
-        player.showDialog(createUnstuckDialog())
+        player.showDialog(createUnstuckDialog(SurfCoreApi.language(player)))
     }
 }
