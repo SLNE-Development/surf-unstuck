@@ -9,15 +9,15 @@ surfPaperPluginApi {
     foliaSupported(true)
     generateLibraryLoader(false)
 
-    withCorePaper()
-
     serverDependencies {
+        registerRequired("surf-core-paper")
         registerRequired("WorldGuard")
     }
 }
 
 dependencies {
     api(projects.surfUnstuckCore.surfUnstuckCoreClient)
+    compileOnly(libs.surf.core.api.paper)
 
     compileOnly(libs.worldguard) {
         exclude(group = "com.google.guava", module = "guava")
