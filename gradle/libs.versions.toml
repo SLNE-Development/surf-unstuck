@@ -1,5 +1,7 @@
 [versions]
 worldguard = "7.0.15-SNAPSHOT"
+surf-core = "3.0.0"
 
 [libraries]
+surf-core-api-paper = { module = "dev.slne.surf.core:surf-core-api-paper", version.ref = "surf-core" }
 worldguard = { module = "com.sk89q.worldguard:worldguard-bukkit", version.ref = "worldguard" }
